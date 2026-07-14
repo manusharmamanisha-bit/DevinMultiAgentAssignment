@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Eligibility Assistant</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            color: #fff;
+            padding: 30px;
+            text-align: center;
+        }
+        header h1 { margin: 0 0 8px; font-size: 28px; }
+        header p { margin: 0; opacity: 0.9; }
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb;
+            background: #f9fafb;
+        }
+        .tab {
+            flex: 1;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 15px;
+            font-weight: 600;
+            color: #6b7280;
+            transition: all 0.2s;
+        }
+        .tab:hover { background: #f3f4f6; color: #1e3a8a; }
+        .tab.active { color: #1e3a8a; border-bottom: 3px solid #3b82f6; background: #fff; }
+        .content { padding: 30px; display: none; }
+        .content.active { display: block; }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full { grid-column: 1 / -1; }
+        label { font-weight: 600; margin-bottom: 6px; font-size: 14px; color: #374151; }
+        input, select, textarea {
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+        textarea { resize: vertical; min-height: 100px; }
+        button {
+            background: #3b82f6;
+            color: #fff;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+        button:hover { background: #2563eb; }
+        .result {
+            margin-top: 24px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            white-space: pre-wrap;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+            min-height: 80px;
+        }
+        .result.success { background: #ecfdf5; border-color: #10b981; }
+        .result.error { background: #fef2f2; border-color: #ef4444; }
+        .status {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .status.eligible { background: #d1fae5; color: #065f46; }
+        .status.rejected { background: #fee2e2; color: #991b1b; }
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Loan Eligibility Assistant</h1>
+            <p>AI-powered policy Q&A, eligibility check, and recommendations</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('eligibility')">Eligibility Check</button>
+            <button class="tab" onclick="showTab('recommendation')">Recommendations</button>
+            <button class="tab" onclick="showTab('chat')">Chat Assistant</button>
+        </div>
+
+        <div id="eligibility" class="content active">
+            <h2>Check Loan Eligibility</h2>
+            <form onsubmit="checkEligibility(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="elName" value="John" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="elAge" value="30" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Salary (Rs.)</label>
+                        <input type="number" id="elSalary" value="60000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Loan Amount (Rs.)</label>
+                        <input type="number" id="elLoanAmount" value="500000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Credit Score</label>
+                        <input type="number" id="elCreditScore" value="750" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Loan Type</label>
+                        <select id="elLoanType">
+                            <option value="PERSONAL">Personal Loan</option>
+                            <option value="HOME">Home Loan</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit">Check Eligibility</button>
+            </form>
+            <div id="elResult" class="result"></div>
+        </div>
+
+        <div id="recommendation" class="content">
+            <h2>Get Personalized Recommendations</h2>
+            <form onsubmit="getRecommendation(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="recName" value="Alice" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="recAge" value="30" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Salary (Rs.)</label>
+                        <input type="number" id="recSalary" value="40000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Loan Amount (Rs.)</label>
+                        <input type="number" id="recLoanAmount" value="500000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Credit Score</label>
+                        <input type="number" id="recCreditScore" value="650" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Loan Type</label>
+                        <select id="recLoanType">
+                            <option value="PERSONAL">Personal Loan</option>
+                            <option value="HOME">Home Loan</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit">Get Recommendations</button>
+            </form>
+            <div id="recResult" class="result"></div>
+        </div>
+
+        <div id="chat" class="content">
+            <h2>Chat with Loan Assistant</h2>
+            <form onsubmit="sendChat(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Session ID</label>
+                        <input type="text" id="chatSession" value="user-session-1">
+                    </div>
+                    <div class="form-group full">
+                        <label>Your Question</label>
+                        <textarea id="chatMessage" placeholder="e.g., What is the minimum salary required for a personal loan?" required></textarea>
+                    </div>
+                </div>
+                <button type="submit">Send Message</button>
+            </form>
+            <div id="chatResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        async function checkEligibility(e) {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('elName').value,
+                age: parseInt(document.getElementById('elAge').value),
+                salary: parseFloat(document.getElementById('elSalary').value),
+                loanAmount: parseFloat(document.getElementById('elLoanAmount').value),
+                creditScore: parseInt(document.getElementById('elCreditScore').value),
+                loanType: document.getElementById('elLoanType').value
+            };
+            const result = await fetch('/api/loan/eligibility', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await result.json();
+            displayEligibility(data);
+        }
+
+        function displayEligibility(data) {
+            const div = document.getElementById('elResult');
+            const statusClass = data.eligible ? 'eligible' : 'rejected';
+            const statusText = data.eligible ? 'ELIGIBLE' : 'NOT ELIGIBLE';
+            div.className = 'result ' + (data.eligible ? 'success' : 'error');
+            div.innerHTML = `
+                <p><span class="status ${statusClass}">${statusText}</span></p>
+                <p><strong>Applicant:</strong> ${data.applicantName}</p>
+                <p><strong>Reasons:</strong></p>
+                ${data.reasons.map(r => '<p>• ' + r + '</p>').join('')}
+                ${data.rejectionReasons.length ? '<p><strong>Rejection Reasons:</strong></p>' + data.rejectionReasons.map(r => '<p>• ' + r + '</p>').join('') : ''}
+                <p><strong>Next Steps:</strong></p>
+                ${data.nextSteps.map(s => '<p>• ' + s + '</p>').join('')}
+            `;
+        }
+
+        async function getRecommendation(e) {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('recName').value,
+                age: parseInt(document.getElementById('recAge').value),
+                salary: parseFloat(document.getElementById('recSalary').value),
+                loanAmount: parseFloat(document.getElementById('recLoanAmount').value),
+                creditScore: parseInt(document.getElementById('recCreditScore').value),
+                loanType: document.getElementById('recLoanType').value
+            };
+            const result = await fetch('/api/loan/recommendation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await result.json();
+            const div = document.getElementById('recResult');
+            div.className = 'result ' + (data.eligible ? 'success' : 'error');
+            div.innerHTML = `
+                <p><strong>${data.summary}</strong></p>
+                <p><strong>Recommendations:</strong></p>
+                ${data.recommendations.map((r, i) => '<p>' + (i + 1) + '. ' + r + '</p>').join('')}
+                <p><strong>Next Steps:</strong> ${data.nextSteps}</p>
+            `;
+        }
+
+        async function sendChat(e) {
+            e.preventDefault();
+            const payload = {
+                sessionId: document.getElementById('chatSession').value,
+                message: document.getElementById('chatMessage').value
+            };
+            const result = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await result.json();
+            const div = document.getElementById('chatResult');
+            div.className = 'result';
+            div.innerHTML = '<p><strong>Assistant:</strong></p><p>' + data.answer.replace(/\n/g, '<br>') + '</p>';
+        }
+    </script>
+</body>
+</html>

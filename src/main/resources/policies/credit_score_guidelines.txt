@@ -1,0 +1,21 @@
+CREDIT SCORE GUIDELINES
+=======================
+
+Credit Score Range | Risk Level      | Loan Eligibility
+-------------------|-----------------|-----------------
+800 - 900          | Excellent       | Eligible for best rates on all products.
+750 - 799          | Good            | Eligible for home loans and personal loans at standard rates.
+700 - 749          | Fair            | Eligible for personal loans at slightly higher rates; not eligible for home loans.
+650 - 699          | Below Average   | Not eligible currently; improvement recommended.
+Below 650          | Poor            | Not eligible; significant credit improvement needed.
+
+WAYS TO IMPROVE CREDIT SCORE
+1. Pay all credit card bills and EMIs on time.
+2. Keep credit utilization below 30% of total limit.
+3. Do not apply for multiple loans/credit cards in short period.
+4. Clear any overdue or settled accounts.
+5. Maintain a healthy mix of secured and unsecured credit.
+6. Regularly check credit report for errors.
+
+EXPECTED TIMELINE
+- With consistent good behavior, score may improve by 50-100 points in 3-6 months.
